@@ -29,15 +29,30 @@ jobs:
         shell: bash
         run: |
           unzip -o rubymod-project.zip -d .
-          echo "Project files:"
-          find . -maxdepth 4 -type f | sort
+          echo "Project extracted successfully."
+
+      - name: Fix Forge 1.20.1 Creative Tab registry
+        shell: bash
+        run: |
+          FILE="src/main/java/com/yassin/rubymod/item/ModCreativeTab.java"
+
+          sed -i \
+            's/import net.minecraftforge.registries.ForgeRegistries;/import net.minecraft.core.registries.Registries;/' \
+            "$FILE"
+
+          sed -i \
+            's/ForgeRegistries.CREATIVE_MODE_TABS/Registries.CREATIVE_MODE_TAB/g' \
+            "$FILE"
+
+          echo "Corrected ModCreativeTab.java:"
+          grep -n "Registries\|DeferredRegister" "$FILE"
 
       - name: Build Ruby Mod and save log
         id: build
         shell: bash
         run: |
           set -o pipefail
-          gradle build --no-daemon --stacktrace --info 2>&1 | tee build-full.log
+          gradle clean build --no-daemon --stacktrace 2>&1 | tee build-full.log
         env:
           GRADLE_OPTS: "-Xmx3g"
 
